@@ -179,6 +179,21 @@ export function MessagesArea() {
               ? (decryptedMap[message.id] ?? 'Decrypting…')
               : message.content
 
+            const isImage =
+              Boolean(message.fileUrl) &&
+              (message.fileType === 'image' || Boolean(message.fileName?.match(/\.(jpg|jpeg|png|gif|webp)$/i)))
+            const isVideo =
+              Boolean(message.fileUrl) &&
+              !isImage &&
+              (message.fileType === 'video' || Boolean(message.fileName?.match(/\.(mp4|webm|mov)$/i)))
+            // Photos and videos show on their own, without the coloured bubble
+            // around them; a caption gets its own bubble underneath.
+            const isMedia = isImage || isVideo
+            const bubbleClass = `rounded-lg ${compact ? 'px-3 py-1.5' : 'px-4 py-2'} ${
+              isOwn ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'
+            }`
+            const caption = textContent && textContent !== message.fileName ? textContent : null
+
             return (
               <div
                 key={message.id}
@@ -234,10 +249,11 @@ export function MessagesArea() {
                     </div>
                   ) : (
                   <div
-                    className={`rounded-lg break-words ${compact ? 'px-3 py-1.5' : 'px-4 py-2'} max-w-xs lg:max-w-md ${
-                      isOwn
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-secondary text-foreground'
+                    className={`break-words max-w-xs lg:max-w-md ${
+                      // Plain block layout for media: as a flex column the
+                      // image's max-width:100% resolves against a width that
+                      // depends on the image, and it collapses to nothing.
+                      isMedia ? 'space-y-1' : bubbleClass
                     }`}
                   >
                     {message.isEncrypted && (
@@ -246,33 +262,40 @@ export function MessagesArea() {
                         <span>Encrypted</span>
                       </div>
                     )}
-                    {message.fileUrl ? (
-                      <div className="space-y-2">
-                        {message.fileType === 'image' || message.fileName?.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                    {isMedia ? (
+                      <>
+                        {isImage ? (
                           <img
                             src={message.fileUrl}
                             alt={message.fileName || 'Image'}
-                            className="max-w-full rounded-lg cursor-pointer"
+                            className={`block max-w-full rounded-lg cursor-pointer ${isOwn ? 'ml-auto' : ''}`}
                             style={{ maxHeight: '300px', objectFit: 'contain' }}
                             onError={(e) => { e.currentTarget.style.display = 'none' }}
                             onClick={() => window.open(message.fileUrl, '_blank', 'noopener,noreferrer')}
                           />
-                        ) : message.fileType === 'video' || message.fileName?.match(/\.(mp4|webm|mov)$/i) ? (
+                        ) : (
                           <video
                             src={message.fileUrl}
                             controls
-                            className="max-w-full rounded-lg"
+                            className={`block max-w-full rounded-lg ${isOwn ? 'ml-auto' : ''}`}
                             style={{ maxHeight: '300px' }}
                           />
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <FileIcon className="w-4 h-4 flex-shrink-0" />
-                            <span className="text-sm truncate">{message.fileName || 'File'}</span>
-                          </div>
                         )}
-                        {textContent && textContent !== message.fileName && (
+                        {caption && (
+                          <p className={`${bubbleClass} w-fit ${isOwn ? 'ml-auto' : ''} text-sm leading-normal whitespace-pre-wrap`}>
+                            {caption}
+                          </p>
+                        )}
+                      </>
+                    ) : message.fileUrl ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <FileIcon className="w-4 h-4 flex-shrink-0" />
+                          <span className="text-sm truncate">{message.fileName || 'File'}</span>
+                        </div>
+                        {caption && (
                           <p className="text-sm leading-normal whitespace-pre-wrap">
-                            {textContent}
+                            {caption}
                           </p>
                         )}
                       </div>
