@@ -94,8 +94,9 @@ function RegisterContent() {
   }
 
   const handleGoogleSignIn = () => {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || ''
-    window.location.href = `${backendUrl}/api/auth/google`
+    // Go through this site's own /api rewrite (next.config.mjs) rather than the
+    // backend's onrender.com address, which Chrome Safe Browsing has flagged.
+    window.location.href = '/api/auth/google'
   }
 
   return (

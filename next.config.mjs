@@ -33,8 +33,9 @@ const nextConfig = {
       "img-src 'self' data: blob: https:",
       "media-src 'self' blob: https:",
       "font-src 'self' data:",
-      // The API and websocket. Widen this if you host the backend elsewhere.
-      `connect-src 'self' ${backendUrl} ${backendUrl.replace(/^http/, 'ws')} https://va.vercel-scripts.com`,
+      // The API and websocket, plus Cloudflare R2 for presigned direct uploads.
+      // Widen this if you host the backend elsewhere.
+      `connect-src 'self' ${backendUrl} ${backendUrl.replace(/^http/, 'ws')} https://*.r2.cloudflarestorage.com https://va.vercel-scripts.com`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
