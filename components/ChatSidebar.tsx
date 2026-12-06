@@ -367,12 +367,14 @@ export function ChatSidebar() {
           <div className="flex gap-2">
             <button
               onClick={() => setShowUserProfile(true)}
+              aria-label="Settings"
               className="flex-1 p-2 rounded-lg hover:bg-sidebar-accent transition-colors flex items-center justify-center"
             >
               <Settings className="w-4 h-4 text-sidebar-foreground" />
             </button>
             <button
               onClick={handleLogout}
+              aria-label="Log out"
               className="flex-1 p-2 rounded-lg hover:bg-red-500/20 transition-colors flex items-center justify-center"
             >
               <LogOut className="w-4 h-4 text-red-500" />

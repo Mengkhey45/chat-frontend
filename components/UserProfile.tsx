@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
 import api, { logoutRequest } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
@@ -61,6 +61,7 @@ export function UserProfile() {
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [resetSent, setResetSent] = useState(false)
+  const pressStartedOnBackdrop = useRef(false)
 
   if (!showUserProfile || !user) return null
 
@@ -119,12 +120,26 @@ export function UserProfile() {
 
   return (
     <div
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-      onClick={() => setShowUserProfile(false)}
+      // Anchored near the top rather than centred: centred, the card shrank and
+      // re-centred when a shorter tab (Privacy) opened on mouse-down, so the
+      // mouse-up landed on the backdrop and the click closed Settings.
+      className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 pt-[5vh]"
+      onMouseDown={(e) => {
+        pressStartedOnBackdrop.current = e.target === e.currentTarget
+      }}
+      onClick={(e) => {
+        // Close only for a click that both starts and ends on the backdrop.
+        if (pressStartedOnBackdrop.current && e.target === e.currentTarget) {
+          setShowUserProfile(false)
+        }
+        pressStartedOnBackdrop.current = false
+      }}
     >
       <Card
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
         className="w-full max-w-2xl border-border bg-card max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
       >
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
